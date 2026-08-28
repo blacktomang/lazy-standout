@@ -164,6 +164,15 @@ export async function handleTool(
       return cv;
     }
 
+    case "get_cv": {
+      const cv = cvService.ensureCv(userId);
+      return {
+        id: cv.id,
+        content: cv.content,
+        isEmpty: cv.content.trim().length === 0,
+      };
+    }
+
     case "search_applications": {
       return applicationsService.searchApplications(
         userId,

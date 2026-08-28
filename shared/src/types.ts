@@ -129,5 +129,6 @@ export type ToolName =
   | "retrospective"
   | "propose_cv_edit"
   | "save_cv"
+  | "get_cv"
   | "search_applications"
   | "get_cv_attachment";

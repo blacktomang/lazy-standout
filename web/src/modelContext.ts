@@ -1,7 +1,7 @@
 import type { ToolName } from "@resumemate/shared";
 import { api } from "./api.ts";
 
-interface ToolDescriptor {
+export interface ToolDescriptor {
   name: ToolName;
   description: string;
   inputSchema: Record<string, unknown>;
@@ -20,7 +20,7 @@ declare global {
   }
 }
 
-const tools: ToolDescriptor[] = [
+export const WEBMCP_TOOLS: ToolDescriptor[] = [
   {
     name: "save_application",
     description:
@@ -177,6 +177,15 @@ const tools: ToolDescriptor[] = [
     },
   },
   {
+    name: "get_cv",
+    description:
+      "Read the current master CV and whether it is still empty. Use this first thing when the user has not yet provided a CV: if isEmpty is true, the user has not completed onboarding, so prompt them to paste their CV or offer to extract one from an attachment before doing any scoring, tailoring, or cover-letter work.",
+    inputSchema: {
+      type: "object",
+      properties: {},
+    },
+  },
+  {
     name: "search_applications",
     description:
       "Search applications by text, tag, stage, or company. Use this to find relevant application history before reasoning across the pipeline.",
@@ -198,13 +207,15 @@ const tools: ToolDescriptor[] = [
   },
 ];
 
-export async function registerModelContextTools(): Promise<void> {
+let registrationPromise: Promise<boolean> | null = null;
+
+async function registerTools(): Promise<boolean> {
   const modelContext = window.modelContext;
   if (!modelContext) {
-    return;
+    return false;
   }
 
-  for (const tool of tools) {
+  for (const tool of WEBMCP_TOOLS) {
     await modelContext.registerTool({
       name: tool.name,
       description: tool.description,
@@ -212,4 +223,10 @@ export async function registerModelContextTools(): Promise<void> {
       handler: (input) => api.tool(tool.name, input),
     });
   }
+  return true;
+}
+
+export function registerModelContextTools(): Promise<boolean> {
+  registrationPromise ??= registerTools();
+  return registrationPromise;
 }

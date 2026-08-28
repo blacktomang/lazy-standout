@@ -55,6 +55,17 @@ export function ActivityIcon(props: IconProps) {
   );
 }
 
+export function AgentToolsIcon(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="M12 3v3M12 18v3M3 12h3M18 12h3" />
+      <path d="m5.6 5.6 2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" />
+      <rect x="8" y="8" width="8" height="8" rx="2.2" />
+      <path d="M10.5 11.2h.01M13.5 11.2h.01M10.5 13.7h3" />
+    </IconBase>
+  );
+}
+
 export function PlusIcon(props: IconProps) {
   return (
     <IconBase {...props}>

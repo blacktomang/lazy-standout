@@ -170,6 +170,15 @@ export const toolDefinitions: ToolDefinition[] = [
     },
   },
   {
+    name: "get_cv",
+    description:
+      "Read the current master CV and whether it is still empty. Use this first thing when the user has not yet provided a CV: if isEmpty is true, the user has not completed onboarding, so prompt them to paste their CV or offer to extract one from an attachment before doing any scoring, tailoring, or cover-letter work.",
+    inputSchema: {
+      type: "object",
+      properties: {},
+    },
+  },
+  {
     name: "search_applications",
     description:
       "Search applications by text, tag, stage, or company. Use this to find relevant application history before reasoning across the pipeline.",

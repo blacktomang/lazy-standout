@@ -15,9 +15,12 @@ import { registerModelContextTools } from "./modelContext.ts";
 import { PipelineBoard } from "./components/PipelineBoard.tsx";
 import { ApplicationDetail } from "./components/ApplicationDetail.tsx";
 import { CvEditor } from "./components/CvEditor.tsx";
+import { CvOnboarding } from "./components/CvOnboarding.tsx";
 import { ActivityLog } from "./components/ActivityLog.tsx";
+import { WebMcpTools, type WebMcpStatus } from "./components/WebMcpTools.tsx";
 import {
   ActivityIcon,
+  AgentToolsIcon,
   BoardIcon,
   CloseIcon,
   DocumentIcon,
@@ -54,11 +57,14 @@ export function App() {
   const [showQuickAdd, setShowQuickAdd] = useState(false);
   const [creating, setCreating] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
   const [jobUrl, setJobUrl] = useState("");
   const [company, setCompany] = useState("");
   const [role, setRole] = useState("");
   const [jdText, setJdText] = useState("");
+  const [showWebMcp, setShowWebMcp] = useState(false);
+  const [webMcpStatus, setWebMcpStatus] = useState<WebMcpStatus>("checking");
 
   const loadCore = useCallback(async () => {
     try {
@@ -76,10 +82,12 @@ export function App() {
       setActivity(activityData);
       setUser(userData);
       setLoadError(null);
+      setLoaded(true);
     } catch (caught) {
       setLoadError(
         caught instanceof Error ? caught.message : "We couldn't load your workspace.",
       );
+      setLoaded(true);
     }
   }, []);
 
@@ -102,7 +110,9 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    registerModelContextTools();
+    registerModelContextTools()
+      .then((active) => setWebMcpStatus(active ? "active" : "unsupported"))
+      .catch(() => setWebMcpStatus("error"));
     loadCore();
     connectSse();
     const offActivity = onActivity((event) => {
@@ -180,6 +190,31 @@ export function App() {
     setApplication(null);
   }
 
+  if (!loaded) {
+    return <div className="app-shell" aria-busy="true" />;
+  }
+
+  if (cv && cv.content.trim().length === 0) {
+    return (
+      <>
+        <CvOnboarding onSaved={loadCore} onOpenTools={() => setShowWebMcp(true)} />
+        {showWebMcp && (
+          <div className="modal-layer webmcp-layer" role="presentation" onMouseDown={() => setShowWebMcp(false)}>
+            <section
+              className="webmcp-panel"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="webmcp-title"
+              onMouseDown={(event) => event.stopPropagation()}
+            >
+              <WebMcpTools status={webMcpStatus} onClose={() => setShowWebMcp(false)} />
+            </section>
+          </div>
+        )}
+      </>
+    );
+  }
+
   return (
     <div className="app-shell">
       <a className="skip-link" href="#main-content">Skip to workspace</a>
@@ -218,6 +253,17 @@ export function App() {
           </nav>
 
           <div className="header-actions">
+            <button
+              className="webmcp-trigger"
+              type="button"
+              onClick={() => setShowWebMcp(true)}
+              aria-label="View agent tools"
+              aria-haspopup="dialog"
+            >
+              <AgentToolsIcon />
+              <span>Agent tools</span>
+              <i className={`webmcp-dot dot-${webMcpStatus}`} aria-hidden="true" />
+            </button>
             <button
               className="add-button"
               type="button"
@@ -339,6 +385,20 @@ export function App() {
           );
         })}
       </nav>
+
+      {showWebMcp && (
+        <div className="modal-layer webmcp-layer" role="presentation" onMouseDown={() => setShowWebMcp(false)}>
+          <section
+            className="webmcp-panel"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="webmcp-title"
+            onMouseDown={(event) => event.stopPropagation()}
+          >
+            <WebMcpTools status={webMcpStatus} onClose={() => setShowWebMcp(false)} />
+          </section>
+        </div>
+      )}
 
       {showQuickAdd && (
         <div className="modal-layer" role="presentation" onMouseDown={() => setShowQuickAdd(false)}>
