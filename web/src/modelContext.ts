@@ -14,7 +14,10 @@ declare global {
         name: string;
         description: string;
         inputSchema: Record<string, unknown>;
-        handler: (input: Record<string, unknown>) => Promise<unknown>;
+        execute: (
+          input: Record<string, unknown>,
+          options?: { signal?: AbortSignal },
+        ) => Promise<unknown>;
       }) => Promise<void>;
     };
   }
@@ -220,7 +223,7 @@ async function registerTools(): Promise<boolean> {
       name: tool.name,
       description: tool.description,
       inputSchema: tool.inputSchema,
-      handler: (input) => api.tool(tool.name, input),
+      execute: (input) => api.tool(tool.name, input),
     });
   }
   return true;
