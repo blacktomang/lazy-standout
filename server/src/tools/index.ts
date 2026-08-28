@@ -31,7 +31,7 @@ export const toolDefinitions: ToolDefinition[] = [
         status: { type: "string" },
         tags: stringArray,
       },
-      required: ["company", "role"],
+      required: ["company", "role", "jdText"],
     },
   },
   {

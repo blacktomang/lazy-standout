@@ -19,6 +19,14 @@ function stringInput(input: Input, key: string, fallback = ""): string {
   return typeof value === "string" ? value : fallback;
 }
 
+function requiredStringInput(input: Input, key: string): string {
+  const value = stringInput(input, key).trim();
+  if (!value) {
+    throw new Error(`${key} is required`);
+  }
+  return value;
+}
+
 function optionalStringArray(input: Input, key: string): string[] | undefined {
   const value = input[key];
   if (value === undefined) {
@@ -42,7 +50,7 @@ export async function handleTool(
         source: stringInput(input, "source"),
         company: stringInput(input, "company"),
         role: stringInput(input, "role"),
-        jdText: stringInput(input, "jdText"),
+        jdText: requiredStringInput(input, "jdText"),
         jdResponsibilities: optionalStringArray(input, "jdResponsibilities"),
         jdRequirements: optionalStringArray(input, "jdRequirements"),
         status: input.status as applicationsService.SaveApplicationInput["status"],

@@ -38,7 +38,7 @@ const tools: ToolDescriptor[] = [
         status: { type: "string" },
         tags: { type: "array", items: { type: "string" } },
       },
-      required: ["company", "role"],
+      required: ["company", "role", "jdText"],
     },
   },
   {

@@ -133,6 +133,30 @@ export function ApplicationDetail({
           </div>
         </div>
 
+        <details className="detail-section expandable-section" open>
+          <summary>
+            <span><b>Job description</b><small>{draft.jdText ? "Saved with application" : "Missing description"}</small></span>
+          </summary>
+          <div className="field-group">
+            <label className="sr-only" htmlFor="job-description">Job description</label>
+            <textarea
+              id="job-description"
+              rows={10}
+              value={field<string>("jdText").value}
+              onChange={(event) => field<string>("jdText").onChange(event.target.value)}
+              placeholder="Responsibilities, requirements, and other role details…"
+              required
+            />
+            <button
+              type="button"
+              disabled={!field<string>("jdText").value.trim()}
+              onClick={() => update({ jdText: field<string>("jdText").value.trim() })}
+            >
+              Save job description
+            </button>
+          </div>
+        </details>
+
         <details className="detail-section expandable-section" open={Boolean(draft.coverLetter)}>
           <summary>
             <span><b>Cover letter</b><small>{draft.coverLetter ? "Draft ready" : "No draft yet"}</small></span>

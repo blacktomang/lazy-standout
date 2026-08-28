@@ -98,7 +98,7 @@ export interface SaveApplicationInput {
   source?: string;
   company: string;
   role: string;
-  jdText?: string;
+  jdText: string;
   jdResponsibilities?: string[];
   jdRequirements?: string[];
   status?: PipelineStage;
@@ -123,7 +123,7 @@ export function createApplication(
       input.source ?? "",
       input.company,
       input.role,
-      input.jdText ?? "",
+      input.jdText,
       JSON.stringify(input.jdResponsibilities ?? []),
       JSON.stringify(input.jdRequirements ?? []),
       input.status ?? "saved",

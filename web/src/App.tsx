@@ -58,6 +58,7 @@ export function App() {
   const [jobUrl, setJobUrl] = useState("");
   const [company, setCompany] = useState("");
   const [role, setRole] = useState("");
+  const [jdText, setJdText] = useState("");
 
   const loadCore = useCallback(async () => {
     try {
@@ -140,7 +141,7 @@ export function App() {
 
   async function createApplication(event: React.FormEvent) {
     event.preventDefault();
-    if (!company.trim() || !role.trim()) return;
+    if (!company.trim() || !role.trim() || !jdText.trim()) return;
     setCreating(true);
     setCreateError(null);
     try {
@@ -148,10 +149,12 @@ export function App() {
         jobUrl: jobUrl.trim(),
         company: company.trim(),
         role: role.trim(),
+        jdText: jdText.trim(),
       });
       setJobUrl("");
       setCompany("");
       setRole("");
+      setJdText("");
       setShowQuickAdd(false);
       setActiveView("pipeline");
       setStageFilter("all");
@@ -350,7 +353,7 @@ export function App() {
               <div>
                 <p className="eyebrow">New application</p>
                 <h2 id="add-title">Save a role</h2>
-                <p>Company and role are enough to get started.</p>
+                <p>Add the role and its job description so every application has useful context.</p>
               </div>
               <button className="icon-button" type="button" onClick={() => setShowQuickAdd(false)} aria-label="Close">
                 <CloseIcon />
@@ -368,6 +371,16 @@ export function App() {
               <label>
                 <span className="field-label">Job link <i className="optional">Optional</i></span>
                 <input type="url" inputMode="url" placeholder="https://…" value={jobUrl} onChange={(event) => setJobUrl(event.target.value)} />
+              </label>
+              <label>
+                <span className="field-label">Job description <i aria-hidden="true">*</i></span>
+                <textarea
+                  rows={7}
+                  placeholder="Paste the responsibilities, requirements, and other role details…"
+                  value={jdText}
+                  onChange={(event) => setJdText(event.target.value)}
+                  required
+                />
               </label>
               {createError && <div className="form-error" role="alert">{createError}</div>}
               <div className="form-actions">

@@ -37,12 +37,17 @@ applicationsRouter.get("/:id", (req, res) => {
 
 applicationsRouter.post("/", (req, res) => {
   const body = req.body ?? {};
+  const jdText = typeof body.jdText === "string" ? body.jdText.trim() : "";
+  if (!jdText) {
+    res.status(400).json({ error: "jdText is required" });
+    return;
+  }
   const application = service.createApplication(userId(req), {
     jobUrl: body.jobUrl,
     source: body.source,
     company: body.company ?? "",
     role: body.role ?? "",
-    jdText: body.jdText,
+    jdText,
     jdResponsibilities: body.jdResponsibilities,
     jdRequirements: body.jdRequirements,
     status: body.status,
