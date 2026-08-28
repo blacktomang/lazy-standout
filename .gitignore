@@ -1,0 +1,14 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.env
+.env.local
+server/data/
+server/**/data/
+server/uploads/
+server/*.db
+server/*.db-journal
+server/*.db-wal
+server/*.db-shm
+.DS_Store
+.commandcode/
