@@ -38,7 +38,10 @@ export function AuthForms({ mode }: { mode: "login" | "signup" }) {
         </div>
       </section>
       <form className="auth-card" onSubmit={submit}>
-        <span className="auth-brand">lazy-standout</span>
+        <span className="auth-brand">
+          <img src="/lazy-standout-logo.png" alt="" />
+          <span>lazy-standout</span>
+        </span>
         <h2>{mode === "login" ? "Welcome back" : "Start your search"}</h2>
         <p className="auth-subtitle">
           {mode === "login" ? "Sign in to open your application workspace." : "Create an account to keep every application organized."}

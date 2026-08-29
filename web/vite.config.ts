@@ -12,7 +12,7 @@ export default defineConfig({
       },
     },
     allowedHosts: [
-      "santa-timeline-craps-ent.trycloudflare.com"
+      "degree-candidate-does-cooling.trycloudflare.com"
     ]
   },
 });

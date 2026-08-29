@@ -23,7 +23,6 @@ import {
   BoardIcon,
   CloseIcon,
   DocumentIcon,
-  MarkIcon,
   PlusIcon,
   SearchIcon,
 } from "./components/Icons.tsx";
@@ -225,7 +224,9 @@ export function App() {
             onClick={() => changeView("pipeline")}
             aria-label="Go to applications"
           >
-            <span className="brand-mark"><MarkIcon /></span>
+            <span className="brand-mark">
+              <img src="/lazy-standout-logo.png" alt="" />
+            </span>
             <span>lazy-standout</span>
           </button>
 

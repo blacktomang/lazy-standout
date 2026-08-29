@@ -1,0 +1,99 @@
+:root {
+  color-scheme: light;
+  font-family: "Avenir Next", Avenir, "Segoe UI Variable", "Segoe UI", sans-serif;
+  font-synthesis: none;
+  --ink: #271f1a;
+  --ink-soft: #51463e;
+  --muted: #786d64;
+  --faint: #a3998f;
+  --accent: #a45f42;
+  --accent-deep: #7b432f;
+  --accent-soft: #ead7cb;
+  --accent-wash: #f5eae3;
+  --canvas: #f2ede6;
+  --surface: #faf6f0;
+  --surface-raised: #fffdf9;
+  --surface-muted: #e9e1d8;
+  --line: #ded4ca;
+  --line-strong: #c9bbae;
+  --danger: #9b473f;
+  --danger-soft: #f4e6e2;
+  --added-bg: #e4ede2;
+  --removed-bg: #f5e5e1;
+  --shadow-sm: 0 1px 2px rgba(79, 53, 39, 0.05), 0 7px 20px rgba(79, 53, 39, 0.06);
+  --shadow-lg: 0 22px 65px rgba(66, 43, 31, 0.18);
+  --radius-sm: 0.55rem;
+  --radius-md: 0.9rem;
+  --radius-lg: 1.35rem;
+  --header-height: 4.25rem;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  min-width: 20rem;
+  background:
+    radial-gradient(circle at 8% -10%, rgba(185, 121, 88, 0.14), transparent 30rem),
+    radial-gradient(circle at 92% 12%, rgba(116, 91, 72, 0.07), transparent 24rem),
+    var(--canvas);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.025;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
+}
+
+button, input, textarea, select { font: inherit; }
+
+button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }
+
+button { color: inherit; cursor: pointer; }
+
+button:disabled { cursor: not-allowed; opacity: 0.6; }
+
+:focus-visible {
+  outline: 3px solid rgba(164, 95, 66, 0.32);
+  outline-offset: 2px;
+}
+
+::selection { background: var(--accent-soft); }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 30;
+  padding: 0.65rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: var(--ink);
+  color: white;
+  transform: translateY(-140%);
+  transition: transform 180ms ease;
+}
+
+.skip-link:focus { transform: translateY(0); }
+
+.app-shell { min-height: 100dvh; }
+
