@@ -1,7 +1,7 @@
 import { db } from "../src/db.ts";
 import { hashPassword } from "../src/auth.ts";
 import { ensureCv, saveCv } from "../src/services/cv.ts";
-import { createApplication } from "../src/services/applications.ts";
+import { createApplication, updateApplication } from "../src/services/applications.ts";
 
 const DEMO_EMAIL = "demo@resumemate.dev";
 const DEMO_PASSWORD = "resumemate-demo";
@@ -199,7 +199,17 @@ function seed(): void {
   saveCv(userId, masterCv);
 
   for (const application of sampleApplications) {
-    createApplication(userId, application);
+    const created = createApplication(userId, application);
+    updateApplication(userId, created.id, {
+      matchScore: application.matchScore,
+      matchNotes: application.matchNotes,
+      gapAnalysis: "gapAnalysis" in application ? application.gapAnalysis : undefined,
+      coverLetter: "coverLetter" in application ? application.coverLetter : undefined,
+      interviewStage: "interviewStage" in application ? application.interviewStage : undefined,
+      interviewPrep: "interviewPrep" in application ? application.interviewPrep : undefined,
+      rejectionReason: "rejectionReason" in application ? application.rejectionReason : undefined,
+      learnings: "learnings" in application ? application.learnings : undefined,
+    });
   }
 
   console.log("Seed complete.");

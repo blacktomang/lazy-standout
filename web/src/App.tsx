@@ -6,13 +6,12 @@ import type {
   ApplicationSummary,
   Cv,
   CvProposal,
-  PipelineStage,
   User,
 } from "@resumemate/shared";
 import { api } from "./api.ts";
 import { connectSse, disconnectSse, onActivity, onDataChanged } from "./sse.ts";
 import { registerModelContextTools } from "./modelContext.ts";
-import { PipelineBoard } from "./components/PipelineBoard.tsx";
+import { PipelineBoard, flowPhaseFor, type FlowFilter } from "./components/PipelineBoard.tsx";
 import { ApplicationDetail } from "./components/ApplicationDetail.tsx";
 import { CvEditor } from "./components/CvEditor.tsx";
 import { CvOnboarding } from "./components/CvOnboarding.tsx";
@@ -30,7 +29,6 @@ import {
 } from "./components/Icons.tsx";
 
 type WorkspaceView = "pipeline" | "cv" | "activity";
-type StageFilter = PipelineStage | "all";
 
 const NAV_ITEMS: Array<{
   id: WorkspaceView;
@@ -52,7 +50,7 @@ export function App() {
   const [proposals, setProposals] = useState<CvProposal[]>([]);
   const [activity, setActivity] = useState<ActivityEvent[]>([]);
   const [activeView, setActiveView] = useState<WorkspaceView>("pipeline");
-  const [stageFilter, setStageFilter] = useState<StageFilter>("all");
+  const [flowFilter, setFlowFilter] = useState<FlowFilter>("all");
   const [query, setQuery] = useState("");
   const [showQuickAdd, setShowQuickAdd] = useState(false);
   const [creating, setCreating] = useState(false);
@@ -132,7 +130,7 @@ export function App() {
   const filteredApplications = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
     return applications.filter((item) => {
-      const matchesStage = stageFilter === "all" || item.status === stageFilter;
+      const matchesStage = flowFilter === "all" || flowPhaseFor(item) === flowFilter;
       const matchesQuery =
         !normalizedQuery ||
         item.company.toLowerCase().includes(normalizedQuery) ||
@@ -140,7 +138,7 @@ export function App() {
         item.tags.some((tag) => tag.toLowerCase().includes(normalizedQuery));
       return matchesStage && matchesQuery;
     });
-  }, [applications, query, stageFilter]);
+  }, [applications, query, flowFilter]);
 
   const activeCount = applications.filter(
     (item) => !["rejected", "withdrawn"].includes(item.status),
@@ -167,7 +165,7 @@ export function App() {
       setJdText("");
       setShowQuickAdd(false);
       setActiveView("pipeline");
-      setStageFilter("all");
+      setFlowFilter("all");
       await loadCore();
       await loadApplication(created.id);
     } catch (caught) {
@@ -268,10 +266,10 @@ export function App() {
               className="add-button"
               type="button"
               onClick={() => setShowQuickAdd(true)}
-              aria-label="Add application"
+              aria-label="Check a new job"
             >
               <PlusIcon />
-              <span>Add application</span>
+              <span>Check a job</span>
             </button>
             <div className="account-menu">
               <span className="avatar" aria-hidden="true">
@@ -296,10 +294,10 @@ export function App() {
           <section className="workspace-view pipeline-view" aria-labelledby="page-title">
             <div className="workspace-heading">
               <div>
-                <p className="eyebrow">Application workspace</p>
-                <h1 id="page-title">Your job search, in one place.</h1>
+                <p className="eyebrow">Your decision flow</p>
+                <h1 id="page-title">Know what to do next.</h1>
                 <p className="page-description">
-                  Track every role from first save to final decision—without another spreadsheet.
+                  Check the fit, apply with confidence, and prepare when an interview lands.
                 </p>
               </div>
               <dl className="summary-strip" aria-label="Application summary">
@@ -334,8 +332,8 @@ export function App() {
               applications={filteredApplications}
               allApplications={applications}
               selectedId={selectedId}
-              stageFilter={stageFilter}
-              onStageFilter={setStageFilter}
+              flowFilter={flowFilter}
+              onFlowFilter={setFlowFilter}
               onSelect={loadApplication}
               onAdd={() => setShowQuickAdd(true)}
             />
@@ -411,9 +409,9 @@ export function App() {
           >
             <div className="panel-heading">
               <div>
-                <p className="eyebrow">New application</p>
-                <h2 id="add-title">Save a role</h2>
-                <p>Add the role and its job description so every application has useful context.</p>
+                <p className="eyebrow">Start with fit</p>
+                <h2 id="add-title">Check a job</h2>
+                <p>Paste the role once. We’ll compare it with your master CV before you decide to apply.</p>
               </div>
               <button className="icon-button" type="button" onClick={() => setShowQuickAdd(false)} aria-label="Close">
                 <CloseIcon />
@@ -446,7 +444,7 @@ export function App() {
               <div className="form-actions">
                 <button className="text-button" type="button" onClick={() => setShowQuickAdd(false)}>Cancel</button>
                 <button className="primary-button" type="submit" disabled={creating}>
-                  {creating ? "Saving…" : "Save application"}
+                  {creating ? "Saving…" : "Save & check fit"}
                 </button>
               </div>
             </form>
@@ -458,7 +456,13 @@ export function App() {
         <div className="detail-layer" role="presentation" onMouseDown={() => loadApplication(null)}>
           <aside className="detail-drawer" onMouseDown={(event) => event.stopPropagation()}>
             {application ? (
-              <ApplicationDetail application={application} onChanged={loadCore} onClose={() => loadApplication(null)} />
+              <ApplicationDetail
+                application={application}
+                onChanged={() => { loadCore(); loadApplication(application.id); }}
+                onDeleted={() => { loadApplication(null); loadCore(); }}
+                onOpenTools={() => setShowWebMcp(true)}
+                onClose={() => loadApplication(null)}
+              />
             ) : (
               <div className="detail-skeleton" aria-label="Loading application">
                 <div className="skeleton skeleton-short" />

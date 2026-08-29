@@ -5,28 +5,25 @@ import { api } from "../api.ts";
 import { ArrowUpRightIcon, CloseIcon } from "./Icons.tsx";
 
 const STAGE_LABELS: Record<(typeof PIPELINE_STAGES)[number], string> = {
-  saved: "Saved",
-  scored: "Scored",
-  shortlisted: "Shortlist",
-  applied: "Applied",
-  connected: "Connected",
-  interviewing: "Interview",
-  offer: "Offer",
-  rejected: "Rejected",
-  withdrawn: "Withdrawn",
+  saved: "Needs fit check", scored: "Fit checked", shortlisted: "Ready to apply", applied: "Applied",
+  connected: "Applied · connected", interviewing: "Interview", offer: "Offer", rejected: "Closed", withdrawn: "Skipped",
 };
 
-export function ApplicationDetail({
-  application,
-  onChanged,
-  onClose,
-}: {
+function jumpTo(id: string) {
+  document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+export function ApplicationDetail({ application, onChanged, onDeleted, onOpenTools, onClose }: {
   application: Application;
   onChanged: () => void;
+  onDeleted: () => void;
+  onOpenTools: () => void;
   onClose: () => void;
 }) {
   const [draft, setDraft] = useState<Application>(application);
   const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
   useEffect(() => setDraft(application), [application]);
@@ -45,193 +42,106 @@ export function ApplicationDetail({
     }
   }
 
-  function field<T>(key: keyof Application) {
-    return {
-      value: draft[key] as T,
-      onChange: (value: T) => setDraft({ ...draft, [key]: value }),
-    };
+  async function remove() {
+    setDeleting(true);
+    setSaveError(null);
+    try {
+      await api.deleteApplication(draft.id);
+      onDeleted();
+    } catch (caught) {
+      setSaveError(caught instanceof Error ? caught.message : "We couldn't remove this job.");
+      setDeleting(false);
+    }
   }
+
+  function field<T>(key: keyof Application) {
+    return { value: draft[key] as T, onChange: (value: T) => setDraft({ ...draft, [key]: value }) };
+  }
+
+  const isDecision = draft.matchScore !== null && ["saved", "scored", "shortlisted"].includes(draft.status);
+  const isStrongFit = (draft.matchScore ?? 0) >= 70;
+  const isApplied = ["applied", "connected"].includes(draft.status);
+  const isInterview = draft.status === "interviewing";
+  const isTerminal = ["offer", "rejected", "withdrawn"].includes(draft.status);
 
   return (
     <section className="detail-pane" aria-labelledby="application-title">
-      <header className="detail-topbar">
-        <span>Application details</span>
-        <button className="icon-button" type="button" onClick={onClose} aria-label="Close details">
-          <CloseIcon />
-        </button>
-      </header>
+      <header className="detail-topbar"><span>Job workspace</span><button className="icon-button" type="button" onClick={onClose} aria-label="Close details"><CloseIcon /></button></header>
 
       <div className="detail-content">
         <div className="detail-header">
-          <span className="detail-company-mark" aria-hidden="true">
-            {draft.company.slice(0, 1).toUpperCase()}
-          </span>
-          <div>
-            <p className="company">{draft.company}</p>
-            <h2 id="application-title">{draft.role}</h2>
-            {draft.jobUrl && (
-              <a href={draft.jobUrl} target="_blank" rel="noreferrer">
-                View job post <ArrowUpRightIcon />
-              </a>
-            )}
-          </div>
+          <span className="detail-company-mark" aria-hidden="true">{draft.company.slice(0, 1).toUpperCase()}</span>
+          <div><p className="company">{draft.company}</p><h2 id="application-title">{draft.role}</h2>{draft.jobUrl && <a href={draft.jobUrl} target="_blank" rel="noreferrer">View job post <ArrowUpRightIcon /></a>}</div>
         </div>
 
-        <label className="stage-control">
-          <span>Pipeline stage</span>
-          <select value={draft.status} onChange={(event) => update({ status: event.target.value })}>
-            {PIPELINE_STAGES.map((stage) => (
-              <option key={stage} value={stage}>{STAGE_LABELS[stage]}</option>
-            ))}
-          </select>
-        </label>
+        <section className={`next-action ${isStrongFit && isDecision ? "positive" : ""}`} aria-labelledby="next-action-title">
+          <span className="step-kicker">Your next step</span>
+          {isTerminal ? <>
+            <h3 id="next-action-title">Record the outcome</h3><p>Keep useful notes here so your next application gets sharper.</p>
+          </> : isInterview ? <>
+            <h3 id="next-action-title">Prepare for the interview</h3><p>Build likely questions and choose real examples from your experience while the job context is fresh.</p>
+            <button className="primary-button" type="button" onClick={() => jumpTo("interview-prep-section")}>Open interview prep</button>
+          </> : isApplied ? <>
+            <h3 id="next-action-title">Application sent</h3><p>Keep this here while you wait. If an invitation arrives, move straight into interview prep.</p>
+            <button className="primary-button" type="button" onClick={() => update({ status: "interviewing" })}>I got an interview</button>
+          </> : draft.matchScore === null ? <>
+            <h3 id="next-action-title">Check this job against your master CV</h3>
+            <p>Start with the score. Then decide whether to apply now, tailor honestly, or move on.</p>
+            <button className="primary-button" type="button" onClick={onOpenTools}>Score with AI collaborator</button>
+          </> : isDecision && isStrongFit ? <>
+            <div className="score-verdict"><strong>{draft.matchScore}</strong><span><b id="next-action-title">Good fit</b><small>Your master CV is strong enough to apply.</small></span></div>
+            <div className="decision-actions">
+              {draft.coverLetter && <button className="primary-button" type="button" onClick={() => update({ status: "applied" })}>Applied with cover letter</button>}
+              <button className={draft.coverLetter ? "secondary-button" : "primary-button"} type="button" onClick={() => update({ status: "applied" })}>Applied without cover letter</button>
+              {!draft.coverLetter && <button className="text-button" type="button" onClick={() => jumpTo("cover-letter-section")}>Draft a cover letter</button>}
+            </div>
+          </> : isDecision ? <>
+            <div className="score-verdict"><strong>{draft.matchScore}</strong><span><b id="next-action-title">Review before applying</b><small>Only add missing skills when you genuinely have that experience.</small></span></div>
+            <div className="decision-actions">
+              <button className="primary-button" type="button" onClick={() => jumpTo("tailored-cv-section")}>Tailor a CV</button>
+              <button className="secondary-button" type="button" onClick={() => update({ status: "scored" })}>Keep score only</button>
+              <button className="text-button" type="button" onClick={() => update({ status: "withdrawn" })}>Skip this role</button>
+            </div>
+          </> : null}
+        </section>
+
+        <label className="stage-control"><span>Current step</span><select value={draft.status} onChange={(event) => update({ status: event.target.value })}>{PIPELINE_STAGES.map((stage) => <option key={stage} value={stage}>{STAGE_LABELS[stage]}</option>)}</select></label>
 
         <dl className="detail-meta">
-          <div>
-            <dt>Match</dt>
-            <dd>{draft.matchScore !== null ? `${draft.matchScore}/100` : "Not scored"}</dd>
-          </div>
-          <div>
-            <dt>Connection</dt>
-            <dd>{draft.connectStatus === "none" ? "Not started" : draft.connectStatus}</dd>
-          </div>
-          <div>
-            <dt>Interview</dt>
-            <dd>{draft.interviewStage ?? "Not started"}</dd>
-          </div>
+          <div><dt>CV match</dt><dd>{draft.matchScore !== null ? `${draft.matchScore}/100` : "Not checked"}</dd></div>
+          <div><dt>CV used</dt><dd>{draft.tailoredCv ? "Tailored" : "Master"}</dd></div>
+          <div><dt>Letter</dt><dd>{draft.coverLetter ? "Ready" : "Optional"}</dd></div>
         </dl>
 
         {saveError && <div className="form-error" role="alert">{saveError}</div>}
 
-        <div className="detail-section">
-          <div className="section-heading">
-            <h3>Basics</h3>
-            <p>The source and notes you want close at hand.</p>
-          </div>
-          <div className="field-group">
-            <label htmlFor="job-url">Job link</label>
-            <input
-              id="job-url"
-              type="url"
-              value={field<string>("jobUrl").value}
-              onChange={(event) => field<string>("jobUrl").onChange(event.target.value)}
-              placeholder="https://…"
-            />
-            <button type="button" onClick={() => update({ jobUrl: field<string>("jobUrl").value })}>Save link</button>
-          </div>
-
-          <div className="field-group">
-            <label htmlFor="match-notes">Notes</label>
-            <textarea
-              id="match-notes"
-              rows={4}
-              value={field<string | null>("matchNotes").value ?? ""}
-              onChange={(event) => field<string | null>("matchNotes").onChange(event.target.value)}
-              placeholder="Why this role, next steps, or useful context…"
-            />
-            <button type="button" onClick={() => update({ matchNotes: field<string | null>("matchNotes").value })}>Save notes</button>
-          </div>
-        </div>
-
-        <details className="detail-section expandable-section" open>
-          <summary>
-            <span><b>Job description</b><small>{draft.jdText ? "Saved with application" : "Missing description"}</small></span>
-          </summary>
-          <div className="field-group">
-            <label className="sr-only" htmlFor="job-description">Job description</label>
-            <textarea
-              id="job-description"
-              rows={10}
-              value={field<string>("jdText").value}
-              onChange={(event) => field<string>("jdText").onChange(event.target.value)}
-              placeholder="Responsibilities, requirements, and other role details…"
-              required
-            />
-            <button
-              type="button"
-              disabled={!field<string>("jdText").value.trim()}
-              onClick={() => update({ jdText: field<string>("jdText").value.trim() })}
-            >
-              Save job description
-            </button>
-          </div>
-        </details>
-
-        <details className="detail-section expandable-section" open={Boolean(draft.coverLetter)}>
-          <summary>
-            <span><b>Cover letter</b><small>{draft.coverLetter ? "Draft ready" : "No draft yet"}</small></span>
-          </summary>
-          <div className="field-group">
-            <label className="sr-only" htmlFor="cover-letter">Cover letter</label>
-            <textarea
-              id="cover-letter"
-              rows={12}
-              value={field<string | null>("coverLetter").value ?? ""}
-              onChange={(event) => field<string | null>("coverLetter").onChange(event.target.value)}
-              placeholder="Add or ask your AI collaborator to draft a tailored letter."
-            />
-            <button type="button" onClick={() => update({ coverLetter: field<string | null>("coverLetter").value })}>Save cover letter</button>
-          </div>
-        </details>
-
         <details className="detail-section expandable-section" open={Boolean(draft.gapAnalysis)}>
-          <summary>
-            <span><b>CV gap analysis</b><small>{draft.gapAnalysis ? "Analysis ready" : "Not analyzed"}</small></span>
-          </summary>
-          <div className="field-group">
-            <label className="sr-only" htmlFor="gap-analysis">CV gap analysis</label>
-            <textarea
-              id="gap-analysis"
-              rows={5}
-              value={field<string | null>("gapAnalysis").value ?? ""}
-              onChange={(event) => field<string | null>("gapAnalysis").onChange(event.target.value)}
-              placeholder="Skills and experience to emphasize…"
-            />
-            <button type="button" onClick={() => update({ gapAnalysis: field<string | null>("gapAnalysis").value })}>Save analysis</button>
-          </div>
+          <summary><span><b>Fit notes</b><small>{draft.gapAnalysis ? "Gaps reviewed" : "No analysis yet"}</small></span></summary>
+          <div className="field-group"><label className="sr-only" htmlFor="gap-analysis">Fit and skill notes</label><textarea id="gap-analysis" rows={6} value={field<string | null>("gapAnalysis").value ?? ""} onChange={(event) => field<string | null>("gapAnalysis").onChange(event.target.value)} placeholder="What matches, what is missing, and which real experience could be emphasized…"/><p className="field-help">Never invent a skill for the score. If you have the experience but the master CV omits it, capture it here before tailoring.</p><button type="button" onClick={() => update({ gapAnalysis: field<string | null>("gapAnalysis").value })}>Save fit notes</button></div>
         </details>
 
-        <details className="detail-section expandable-section" open={draft.status === "interviewing"}>
-          <summary>
-            <span><b>Interview prep</b><small>{draft.interviewPrep ? "Prep ready" : "No notes yet"}</small></span>
-          </summary>
-          <div className="field-group">
-            <label className="sr-only" htmlFor="interview-prep">Interview prep</label>
-            <textarea
-              id="interview-prep"
-              rows={9}
-              value={field<string | null>("interviewPrep").value ?? ""}
-              onChange={(event) => field<string | null>("interviewPrep").onChange(event.target.value)}
-              placeholder="Questions, stories, and company context…"
-            />
-            <button type="button" onClick={() => update({ interviewPrep: field<string | null>("interviewPrep").value })}>Save interview prep</button>
-          </div>
+        <details id="tailored-cv-section" className="detail-section expandable-section" open={Boolean(draft.tailoredCv) || (isDecision && !isStrongFit)}>
+          <summary><span><b>CV for this job</b><small>{draft.tailoredCv ? "Tailored version ready" : "Using master CV"}</small></span></summary>
+          <div className="field-group"><label className="sr-only" htmlFor="tailored-cv">CV tailored for this job</label><textarea id="tailored-cv" rows={14} value={field<string | null>("tailoredCv").value ?? ""} onChange={(event) => field<string | null>("tailoredCv").onChange(event.target.value)} placeholder="Create a focused version from your master CV without adding experience you do not have."/><button type="button" onClick={() => update({ tailoredCv: field<string | null>("tailoredCv").value })}>Save job-specific CV</button></div>
         </details>
 
-        {draft.status === "rejected" && (
-          <div className="detail-section rejection-section">
-            <div className="section-heading">
-              <h3>Rejection notes</h3>
-              <p>Capture what happened so patterns are easier to spot.</p>
-            </div>
-            <div className="field-group">
-              <label className="sr-only" htmlFor="rejection-reason">Rejection reason</label>
-              <textarea
-                id="rejection-reason"
-                rows={4}
-                value={field<string | null>("rejectionReason").value ?? ""}
-                onChange={(event) => field<string | null>("rejectionReason").onChange(event.target.value)}
-                placeholder="Feedback, timing, or your own read…"
-              />
-              <button type="button" onClick={() => update({ rejectionReason: field<string | null>("rejectionReason").value })}>Save notes</button>
-            </div>
-          </div>
-        )}
+        <details id="cover-letter-section" className="detail-section expandable-section" open={Boolean(draft.coverLetter)}>
+          <summary><span><b>Cover letter</b><small>{draft.coverLetter ? "Ready to use" : "Optional"}</small></span></summary>
+          <div className="field-group"><label className="sr-only" htmlFor="cover-letter">Cover letter</label><textarea id="cover-letter" rows={12} value={field<string | null>("coverLetter").value ?? ""} onChange={(event) => field<string | null>("coverLetter").onChange(event.target.value)} placeholder="Draft a focused letter only when the application benefits from one."/><button type="button" onClick={() => update({ coverLetter: field<string | null>("coverLetter").value })}>Save cover letter</button></div>
+        </details>
 
-        <footer className="detail-footer">
-          <span>Updated {new Date(draft.updatedAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}</span>
-          {saving && <span className="working">Saving…</span>}
-        </footer>
+        <details id="interview-prep-section" className="detail-section expandable-section" open={isInterview || Boolean(draft.interviewPrep)}>
+          <summary><span><b>Interview prep</b><small>{draft.interviewPrep ? "Prep ready" : isInterview ? "Start here" : "Unlocks with an invitation"}</small></span></summary>
+          <div className="field-group"><label className="sr-only" htmlFor="interview-prep">Interview prep</label><textarea id="interview-prep" rows={10} value={field<string | null>("interviewPrep").value ?? ""} onChange={(event) => field<string | null>("interviewPrep").onChange(event.target.value)} placeholder="Likely questions, company context, and real stories you want ready…"/><button type="button" onClick={() => update({ interviewPrep: field<string | null>("interviewPrep").value })}>Save interview prep</button></div>
+        </details>
+
+        <details className="detail-section expandable-section"><summary><span><b>Job description & notes</b><small>Original context</small></span></summary><div className="field-group"><label htmlFor="match-notes">Personal notes</label><textarea id="match-notes" rows={4} value={field<string | null>("matchNotes").value ?? ""} onChange={(event) => field<string | null>("matchNotes").onChange(event.target.value)} placeholder="Why this role, follow-ups, or useful context…"/><button type="button" onClick={() => update({ matchNotes: field<string | null>("matchNotes").value })}>Save notes</button><label htmlFor="job-description">Job description</label><textarea id="job-description" rows={10} value={field<string>("jdText").value} onChange={(event) => field<string>("jdText").onChange(event.target.value)} required/><button type="button" disabled={!field<string>("jdText").value.trim()} onClick={() => update({ jdText: field<string>("jdText").value.trim() })}>Save job description</button></div></details>
+
+        {draft.status === "rejected" && <div className="detail-section rejection-section"><div className="section-heading"><h3>What happened?</h3><p>Capture feedback or your own read so patterns are easier to spot.</p></div><div className="field-group"><label className="sr-only" htmlFor="rejection-reason">Outcome notes</label><textarea id="rejection-reason" rows={4} value={field<string | null>("rejectionReason").value ?? ""} onChange={(event) => field<string | null>("rejectionReason").onChange(event.target.value)} placeholder="Feedback, timing, or what you would change…"/><button type="button" onClick={() => update({ rejectionReason: field<string | null>("rejectionReason").value })}>Save outcome notes</button></div></div>}
+
+        <div className="remove-job">{confirmDelete ? <div><p>Remove this job and all of its notes?</p><button className="danger-button" type="button" disabled={deleting} onClick={remove}>{deleting ? "Removing…" : "Yes, remove job"}</button><button className="text-button" type="button" onClick={() => setConfirmDelete(false)}>Cancel</button></div> : <button className="text-button danger-text" type="button" onClick={() => setConfirmDelete(true)}>Remove this job</button>}</div>
+
+        <footer className="detail-footer"><span>Updated {new Date(draft.updatedAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}</span>{saving && <span className="working">Saving…</span>}</footer>
       </div>
     </section>
   );
