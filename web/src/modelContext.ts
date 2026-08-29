@@ -8,7 +8,7 @@ export interface ToolDescriptor {
 }
 
 declare global {
-  interface Window {
+  interface Document {
     modelContext?: {
       registerTool: (descriptor: {
         name: string;
@@ -213,7 +213,7 @@ export const WEBMCP_TOOLS: ToolDescriptor[] = [
 let registrationPromise: Promise<boolean> | null = null;
 
 async function registerTools(): Promise<boolean> {
-  const modelContext = window.modelContext;
+  const modelContext = document.modelContext;
   if (!modelContext) {
     return false;
   }
