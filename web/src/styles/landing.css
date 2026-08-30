@@ -1,0 +1,147 @@
+.landing {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: 0 1.25rem 2rem;
+}
+
+.landing-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 0;
+  max-width: 64rem;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.landing-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--accent-deep);
+  font-size: 0.85rem;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+}
+
+.landing-brand img {
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 0.7rem 0.7rem 0.7rem 0.28rem;
+  object-fit: cover;
+  box-shadow: 0 5px 14px rgba(123, 67, 47, 0.16);
+}
+
+.landing-signin {
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.landing-signin:hover { color: var(--accent-deep); }
+
+.landing-hero {
+  max-width: 64rem;
+  width: 100%;
+  margin: 0 auto;
+  padding: clamp(2.5rem, 8vw, 5rem) 0;
+  text-align: center;
+}
+
+.landing-kicker {
+  display: inline-block;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  background: var(--accent-wash);
+  color: var(--accent-deep);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.landing-hero h1 {
+  margin: 1.4rem auto 0;
+  max-width: 20ch;
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+}
+
+.landing-subtitle {
+  margin: 1.25rem auto 0;
+  max-width: 46ch;
+  color: var(--ink-soft);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.landing-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+  margin-top: 2rem;
+}
+
+.landing-cta-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.6rem;
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+
+.landing-cta-button svg { width: 1.1rem; height: 1.1rem; }
+
+.landing-deeplink-hint {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.landing-features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 1rem;
+  max-width: 64rem;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.landing-feature {
+  padding: 1.4rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.landing-feature h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+}
+
+.landing-feature p {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+
+.landing-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  max-width: 64rem;
+  width: 100%;
+  margin: 3rem auto 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.8rem;
+}

@@ -6,6 +6,7 @@ import {
 } from "@tanstack/react-router";
 import { AuthForms } from "./components/AuthForms.tsx";
 import { App } from "./App.tsx";
+import { LandingPage } from "./components/LandingPage.tsx";
 
 async function requireAuth() {
   try {
@@ -45,9 +46,7 @@ const appRoute = createRoute({
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
-  beforeLoad: () => {
-    throw redirect({ to: "/app" });
-  },
+  component: LandingPage,
 });
 
 const routeTree = rootRoute.addChildren([
