@@ -1,6 +1,6 @@
 # lazy-standout — Job Application Copilot (PRD)
 
-A standalone WebMCP application where a job seeker and an AI agent work together on the same live job-application tracker. The agent does the judgment work (match scoring, CV gap analysis, cover-letter drafting, interview preparation, rejection retrospective); the human does the deciding, editing, and tracking.
+A standalone job-application workspace where every feature is available through manual input, plus WebMCP integration that lets a connected agent perform judgment work on the same live tracker. Without an agent, the human enters scores, analysis, drafts, preparation, and retrospectives directly. With an agent, those fields can be prepared and updated collaboratively.
 
 ## 1. Problem
 
@@ -74,14 +74,14 @@ The win is step 3 and step 7: cross-application, judgment-based reasoning that a
 - Tailor the master CV for a specific job.
 - Prepare/predict interview questions for an interview-stage job.
 - Retrospective: analyze rejected applications and suggest improvements.
-- **These features are agent-only.** The portal remains fully usable for tracking without them; they become available when WebMCP is present. Without an agent, match scoring, gap analysis, cover letters, tailoring, interview prep, and retrospective are simply absent (not broken).
+- **Automation is agent-only; the features are not.** Without an agent, users can manually enter and edit match scores, gap analysis, cover letters, tailored CVs, interview preparation, and retrospectives. WebMCP automates and improves that work instead of gating the workflow.
 
 ### FR-4: Human UI
 - A pipeline board (columns by stage) of applications.
 - An application detail view with score, notes, cover letter, and interview info.
 - A CV editor with agent-proposed diff and accept/reject.
 - A visible **activity log** showing every agent action (tool call + result) so the demo makes the collaboration legible.
-- **The portal must work standalone, without ChatGPT/WebMCP.** A human can log in, save jobs, track status, and edit the CV entirely through the UI. WebMCP adds the agent layer on top; it is not required for basic use.
+- **The portal must work standalone, without ChatGPT/WebMCP.** A human can log in, save jobs, enter every analysis or draft manually, track status, and edit the CV entirely through the UI. WebMCP adds the agent layer on top; it is not required for any field or workflow.
 - **Single-page application** — all tools must be registered on one page (not split across routes), because each WebMCP tool is available only on the page that provides it.
 
 ### FR-5: Shared live state

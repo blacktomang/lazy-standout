@@ -54,6 +54,17 @@ export function ApplicationDetail({ application, onChanged, onDeleted, onOpenToo
     }
   }
 
+  async function saveFit() {
+    const score = draft.matchScore === null
+      ? null
+      : Math.max(0, Math.min(100, Math.round(draft.matchScore)));
+    await update({
+      matchScore: score,
+      gapAnalysis: draft.gapAnalysis,
+      status: score !== null && draft.status === "saved" ? "scored" : draft.status,
+    });
+  }
+
   function field<T>(key: keyof Application) {
     return { value: draft[key] as T, onChange: (value: T) => setDraft({ ...draft, [key]: value }) };
   }
@@ -86,8 +97,11 @@ export function ApplicationDetail({ application, onChanged, onDeleted, onOpenToo
             <button className="primary-button" type="button" onClick={() => update({ status: "interviewing" })}>I got an interview</button>
           </> : draft.matchScore === null ? <>
             <h3 id="next-action-title">Check this job against your master CV</h3>
-            <p>Start with the score. Then decide whether to apply now, tailor honestly, or move on.</p>
-            <button className="primary-button" type="button" onClick={onOpenTools}>Score with AI collaborator</button>
+            <p>Enter your own score and fit notes, or ask a connected agent to analyze the job and CV for you.</p>
+            <div className="decision-actions">
+              <button className="primary-button" type="button" onClick={() => jumpTo("fit-notes-section")}>Enter score manually</button>
+              <button className="secondary-button" type="button" onClick={onOpenTools}>Use agent tools</button>
+            </div>
           </> : isDecision && isStrongFit ? <>
             <div className="score-verdict"><strong>{draft.matchScore}</strong><span><b id="next-action-title">Good fit</b><small>Your master CV is strong enough to apply.</small></span></div>
             <div className="decision-actions">
@@ -115,9 +129,9 @@ export function ApplicationDetail({ application, onChanged, onDeleted, onOpenToo
 
         {saveError && <div className="form-error" role="alert">{saveError}</div>}
 
-        <details className="detail-section expandable-section" open={Boolean(draft.gapAnalysis)}>
+        <details id="fit-notes-section" className="detail-section expandable-section" open={Boolean(draft.gapAnalysis) || draft.matchScore === null}>
           <summary><span><b>Fit notes</b><small>{draft.gapAnalysis ? "Gaps reviewed" : "No analysis yet"}</small></span></summary>
-          <div className="field-group"><label className="sr-only" htmlFor="gap-analysis">Fit and skill notes</label><textarea id="gap-analysis" rows={6} value={field<string | null>("gapAnalysis").value ?? ""} onChange={(event) => field<string | null>("gapAnalysis").onChange(event.target.value)} placeholder="What matches, what is missing, and which real experience could be emphasized…"/><p className="field-help">Never invent a skill for the score. If you have the experience but the master CV omits it, capture it here before tailoring.</p><button type="button" onClick={() => update({ gapAnalysis: field<string | null>("gapAnalysis").value })}>Save fit notes</button></div>
+          <div className="field-group"><label htmlFor="match-score">Your match score <span className="field-help">0–100</span></label><input id="match-score" type="number" min="0" max="100" inputMode="numeric" value={draft.matchScore ?? ""} onChange={(event) => setDraft({ ...draft, matchScore: event.target.value === "" ? null : Number(event.target.value) })}/><label htmlFor="gap-analysis">Fit and skill notes</label><textarea id="gap-analysis" rows={6} value={field<string | null>("gapAnalysis").value ?? ""} onChange={(event) => field<string | null>("gapAnalysis").onChange(event.target.value)} placeholder="What matches, what is missing, and which real experience could be emphasized…"/><p className="field-help">Never invent a skill for the score. If you have the experience but the master CV omits it, capture it here before tailoring.</p><button type="button" onClick={saveFit}>Save score & fit notes</button></div>
         </details>
 
         <details id="tailored-cv-section" className="detail-section expandable-section" open={Boolean(draft.tailoredCv) || (isDecision && !isStrongFit)}>
@@ -137,7 +151,7 @@ export function ApplicationDetail({ application, onChanged, onDeleted, onOpenToo
 
         <details className="detail-section expandable-section"><summary><span><b>Job description & notes</b><small>Original context</small></span></summary><div className="field-group"><label htmlFor="match-notes">Personal notes</label><textarea id="match-notes" rows={4} value={field<string | null>("matchNotes").value ?? ""} onChange={(event) => field<string | null>("matchNotes").onChange(event.target.value)} placeholder="Why this role, follow-ups, or useful context…"/><button type="button" onClick={() => update({ matchNotes: field<string | null>("matchNotes").value })}>Save notes</button><label htmlFor="job-description">Job description</label><textarea id="job-description" rows={10} value={field<string>("jdText").value} onChange={(event) => field<string>("jdText").onChange(event.target.value)} required/><button type="button" disabled={!field<string>("jdText").value.trim()} onClick={() => update({ jdText: field<string>("jdText").value.trim() })}>Save job description</button></div></details>
 
-        {draft.status === "rejected" && <div className="detail-section rejection-section"><div className="section-heading"><h3>What happened?</h3><p>Capture feedback or your own read so patterns are easier to spot.</p></div><div className="field-group"><label className="sr-only" htmlFor="rejection-reason">Outcome notes</label><textarea id="rejection-reason" rows={4} value={field<string | null>("rejectionReason").value ?? ""} onChange={(event) => field<string | null>("rejectionReason").onChange(event.target.value)} placeholder="Feedback, timing, or what you would change…"/><button type="button" onClick={() => update({ rejectionReason: field<string | null>("rejectionReason").value })}>Save outcome notes</button></div></div>}
+        {draft.status === "rejected" && <div className="detail-section rejection-section"><div className="section-heading"><h3>Outcome & retrospective</h3><p>Record what happened and the lesson you want to carry into the next application.</p></div><div className="field-group"><label htmlFor="rejection-reason">Outcome notes</label><textarea id="rejection-reason" rows={4} value={field<string | null>("rejectionReason").value ?? ""} onChange={(event) => field<string | null>("rejectionReason").onChange(event.target.value)} placeholder="Feedback, timing, or your own read of what happened…"/><label htmlFor="application-learnings">Retrospective</label><textarea id="application-learnings" rows={4} value={field<string | null>("learnings").value ?? ""} onChange={(event) => field<string | null>("learnings").onChange(event.target.value)} placeholder="What will you repeat, change, or prepare differently next time?"/><button type="button" onClick={() => update({ rejectionReason: draft.rejectionReason, learnings: draft.learnings })}>Save outcome & retrospective</button></div></div>}
 
         <div className="remove-job">{confirmDelete ? <div><p>Remove this job and all of its notes?</p><button className="danger-button" type="button" disabled={deleting} onClick={remove}>{deleting ? "Removing…" : "Yes, remove job"}</button><button className="text-button" type="button" onClick={() => setConfirmDelete(false)}>Cancel</button></div> : <button className="text-button danger-text" type="button" onClick={() => setConfirmDelete(true)}>Remove this job</button>}</div>
 

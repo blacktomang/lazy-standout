@@ -1,8 +1,8 @@
 # lazy-standout
 
-A standalone WebMCP application where a job seeker and an AI agent work together on the same live job-application tracker.
+A standalone job-application workspace where every feature remains usable without AI or WebMCP. A job seeker can manually enter match scores, CV gap notes, tailored CVs, cover letters, interview preparation, outcomes, and retrospectives.
 
-The agent handles judgment work — match scoring, CV gap analysis, cover-letter drafting, interview preparation, and rejection retrospectives. The human handles decisions, edits, and tracking.
+WebMCP moves the workflow forward by letting a connected agent analyze the stored job description and CV, prepare drafts, and update those same user-editable fields. The human remains in control of decisions and final edits.
 
 ## Stack
 
@@ -25,7 +25,7 @@ Open `http://localhost:5173` and sign in with the seeded demo account:
 - Email: `demo@resumemate.dev`
 - Password: `resumemate-demo`
 
-The portal is fully usable without WebMCP. When WebMCP is present (for example, in ChatGPT's built-in browser with WebMCP enabled), the tools are registered on the `/app` page and the agent collaborates on the same live tracker.
+The portal is fully usable without WebMCP through manual input. When WebMCP is present (for example, in ChatGPT's built-in browser with WebMCP enabled), the tools are registered on the `/app` page and an agent can analyze, draft, and update the same live tracker.
 
 ## Scripts
 

@@ -34,7 +34,7 @@ const STATUS_COPY: Record<WebMcpStatus, { title: string; body: string }> = {
   },
   unsupported: {
     title: "WebMCP-ready",
-    body: "The tools are built in. Open this app in a WebMCP-compatible agent browser to activate them.",
+    body: "You can fill every workspace field manually. Open this app in a WebMCP-compatible agent browser when you want an agent to analyze and draft for you.",
   },
   error: {
     title: "Tool registration failed",
