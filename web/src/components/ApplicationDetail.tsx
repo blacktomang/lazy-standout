@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Application } from "@resumemate/shared";
 import { PIPELINE_STAGES } from "@resumemate/shared";
+import { Link } from "@tanstack/react-router";
 import { api } from "../api.ts";
 import { ArrowUpRightIcon, CloseIcon } from "./Icons.tsx";
 
@@ -188,6 +189,7 @@ export function ApplicationDetail({ application, onChanged, onDeleted, onOpenToo
         <details id="interview-prep-section" className="detail-section expandable-section" open={isInterview || Boolean(draft.interviewPrep)}>
           <summary><span><b>Interview prep</b><small>{draft.interviewPrep ? "Prep ready" : isInterview ? "Start here" : "Unlocks with an invitation"}</small></span></summary>
           <div className="field-group"><label className="sr-only" htmlFor="interview-prep">Interview prep</label><textarea id="interview-prep" rows={10} value={field<string | null>("interviewPrep").value ?? ""} onChange={(event) => field<string | null>("interviewPrep").onChange(event.target.value)} placeholder="Likely questions, company context, and real stories you want ready…"/><button type="button" onClick={() => update({ interviewPrep: field<string | null>("interviewPrep").value })}>Save interview prep</button></div>
+          {draft.interviewPrep ? <div className="practice-cta"><p>Drill these questions as flashcards before the real conversation.</p><Link className="primary-button" to="/app/practice/$id" params={{ id: String(draft.id) }}>Practice interview</Link></div> : null}
         </details>
 
         <details className="detail-section expandable-section"><summary><span><b>Personal notes</b><small>Why this role & follow-ups</small></span></summary><div className="field-group"><label htmlFor="match-notes">Personal notes</label><textarea id="match-notes" rows={4} value={field<string | null>("matchNotes").value ?? ""} onChange={(event) => field<string | null>("matchNotes").onChange(event.target.value)} placeholder="Why this role, follow-ups, or useful context…"/><button type="button" onClick={() => update({ matchNotes: field<string | null>("matchNotes").value })}>Save notes</button></div></details>

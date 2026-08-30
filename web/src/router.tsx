@@ -6,6 +6,7 @@ import {
 } from "@tanstack/react-router";
 import { AuthForms } from "./components/AuthForms.tsx";
 import { App } from "./App.tsx";
+import { InterviewPractice } from "./components/InterviewPractice.tsx";
 import { LandingPage } from "./components/LandingPage.tsx";
 
 async function requireAuth() {
@@ -43,6 +44,13 @@ const appRoute = createRoute({
   component: App,
 });
 
+const practiceRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/app/practice/$id",
+  beforeLoad: requireAuth,
+  component: InterviewPractice,
+});
+
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
@@ -54,6 +62,7 @@ const routeTree = rootRoute.addChildren([
   loginRoute,
   signupRoute,
   appRoute,
+  practiceRoute,
 ]);
 
 export const router = createRouter({ routeTree });
