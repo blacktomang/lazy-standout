@@ -62,6 +62,7 @@ export function App() {
   const [jdText, setJdText] = useState("");
   const [showWebMcp, setShowWebMcp] = useState(false);
   const [webMcpStatus, setWebMcpStatus] = useState<WebMcpStatus>("checking");
+  const [detailDirty, setDetailDirty] = useState(false);
 
   const loadCore = useCallback(async () => {
     try {
@@ -412,7 +413,7 @@ export function App() {
               <div>
                 <p className="eyebrow">Start with fit</p>
                 <h2 id="add-title">Check a job</h2>
-                <p>Paste the role once. We’ll compare it with your master CV before you decide to apply.</p>
+                <p>Paste the role once. Review it against your master CV or dedicated cv and track your own fit score and decision.</p>
               </div>
               <button className="icon-button" type="button" onClick={() => setShowQuickAdd(false)} aria-label="Close">
                 <CloseIcon />
@@ -454,7 +455,7 @@ export function App() {
       )}
 
       {selectedId !== null && (
-        <div className="detail-layer" role="presentation" onMouseDown={() => loadApplication(null)}>
+        <div className="detail-layer" role="presentation" onMouseDown={() => { if (detailDirty && !window.confirm("You have unsaved changes. Discard them and close?")) return; loadApplication(null); }}>
           <aside className="detail-drawer" onMouseDown={(event) => event.stopPropagation()}>
             {application ? (
               <ApplicationDetail
@@ -463,6 +464,7 @@ export function App() {
                 onDeleted={() => { loadApplication(null); loadCore(); }}
                 onOpenTools={() => setShowWebMcp(true)}
                 onClose={() => loadApplication(null)}
+                onDirtyChange={setDetailDirty}
               />
             ) : (
               <div className="detail-skeleton" aria-label="Loading application">

@@ -88,6 +88,29 @@
 .field-group button:hover { border-color: var(--accent); color: var(--accent-deep); }
 .field-help { margin: -0.05rem 0 0.2rem; color: var(--muted); font-size: 0.7rem; line-height: 1.5; }
 
+.score-display {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  justify-self: start;
+  min-height: 2.2rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  background: var(--surface-raised);
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.score-display:hover { border-color: var(--accent); color: var(--accent-deep); }
+.score-display .edit-hint { color: var(--muted); font-size: 0.68rem; font-weight: 600; }
+.score-editor { display: grid; gap: 0.5rem; }
+.score-input-wrap { position: relative; display: inline-flex; align-items: center; width: 8rem; }
+.score-input-wrap input { width: 100%; padding-right: 2rem; }
+.score-input-suffix { position: absolute; right: 0.7rem; color: var(--muted); font-size: 0.78rem; pointer-events: none; }
+.inline-actions { display: flex; gap: 0.4rem; }
+
 .expandable-section summary { cursor: pointer; list-style: none; }
 .expandable-section summary::-webkit-details-marker { display: none; }
 .expandable-section summary::after { content: "+"; float: right; color: var(--muted); font-size: 1.2rem; font-weight: 400; }

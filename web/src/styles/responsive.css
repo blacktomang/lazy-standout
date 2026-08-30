@@ -15,7 +15,7 @@
   .quick-add-panel { width: min(30rem, calc(100% - 2rem)); margin: auto; padding: 1.5rem; border-radius: var(--radius-lg); animation-name: modal-in; }
   .modal-layer { align-items: center; padding: 1rem; }
   @keyframes modal-in { from { opacity: 0; transform: translateY(0.8rem) scale(0.98); } }
-  .detail-drawer { width: min(31rem, 86vw); }
+  .detail-drawer { width: 50%; }
   .detail-content { padding-inline: 1.5rem; }
   .cv-editor, .activity-log { padding-inline: 1.4rem; }
   .auth-card { padding: 2rem; }

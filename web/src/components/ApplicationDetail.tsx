@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Application } from "@resumemate/shared";
 import { PIPELINE_STAGES } from "@resumemate/shared";
 import { api } from "../api.ts";
@@ -13,20 +13,36 @@ function jumpTo(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-export function ApplicationDetail({ application, onChanged, onDeleted, onOpenTools, onClose }: {
+export function ApplicationDetail({ application, onChanged, onDeleted, onOpenTools, onClose, onDirtyChange }: {
   application: Application;
   onChanged: () => void;
   onDeleted: () => void;
   onOpenTools: () => void;
   onClose: () => void;
+  onDirtyChange?: (dirty: boolean) => void;
 }) {
   const [draft, setDraft] = useState<Application>(application);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [editingScore, setEditingScore] = useState(false);
+  const [scoreDraft, setScoreDraft] = useState<string>("");
+  const [forceFitOpen, setForceFitOpen] = useState(false);
 
   useEffect(() => setDraft(application), [application]);
+
+  const hasUnsavedChanges = useMemo(() => {
+    const fields: Array<keyof Application> = [
+      "matchScore", "gapAnalysis", "tailoredCv", "coverLetter",
+      "interviewPrep", "matchNotes", "jdText", "rejectionReason", "learnings",
+    ];
+    return fields.some((key) => draft[key] !== application[key]);
+  }, [draft, application]);
+
+  useEffect(() => {
+    onDirtyChange?.(hasUnsavedChanges);
+  }, [hasUnsavedChanges, onDirtyChange]);
 
   async function update(patch: Record<string, unknown>) {
     setSaving(true);
@@ -54,15 +70,35 @@ export function ApplicationDetail({ application, onChanged, onDeleted, onOpenToo
     }
   }
 
-  async function saveFit() {
-    const score = draft.matchScore === null
+  function startScoreEdit() {
+    setScoreDraft(draft.matchScore === null ? "" : String(draft.matchScore));
+    setEditingScore(true);
+    setForceFitOpen(true);
+    requestAnimationFrame(() => jumpTo("match-score"));
+  }
+
+  async function commitScore() {
+    const parsed = scoreDraft.trim() === "" ? null : Number(scoreDraft);
+    const score = parsed === null
       ? null
-      : Math.max(0, Math.min(100, Math.round(draft.matchScore)));
+      : Math.max(0, Math.min(100, Math.round(parsed)));
+    setEditingScore(false);
     await update({
       matchScore: score,
-      gapAnalysis: draft.gapAnalysis,
       status: score !== null && draft.status === "saved" ? "scored" : draft.status,
     });
+  }
+
+  function cancelScoreEdit() {
+    setEditingScore(false);
+    setScoreDraft("");
+  }
+
+  function requestClose() {
+    if (hasUnsavedChanges && !window.confirm("You have unsaved changes. Discard them and close?")) {
+      return;
+    }
+    onClose();
   }
 
   function field<T>(key: keyof Application) {
@@ -77,7 +113,7 @@ export function ApplicationDetail({ application, onChanged, onDeleted, onOpenToo
 
   return (
     <section className="detail-pane" aria-labelledby="application-title">
-      <header className="detail-topbar"><span>Job workspace</span><button className="icon-button" type="button" onClick={onClose} aria-label="Close details"><CloseIcon /></button></header>
+      <header className="detail-topbar"><span>Job workspace</span><button className="icon-button" type="button" onClick={requestClose} aria-label="Close details"><CloseIcon /></button></header>
 
       <div className="detail-content">
         <div className="detail-header">
@@ -99,7 +135,7 @@ export function ApplicationDetail({ application, onChanged, onDeleted, onOpenToo
             <h3 id="next-action-title">Check this job against your master CV</h3>
             <p>Enter your own score and fit notes, or ask a connected agent to analyze the job and CV for you.</p>
             <div className="decision-actions">
-              <button className="primary-button" type="button" onClick={() => jumpTo("fit-notes-section")}>Enter score manually</button>
+              <button className="primary-button" type="button" onClick={startScoreEdit}>Enter score manually</button>
               <button className="secondary-button" type="button" onClick={onOpenTools}>Use agent tools</button>
             </div>
           </> : isDecision && isStrongFit ? <>
@@ -129,9 +165,9 @@ export function ApplicationDetail({ application, onChanged, onDeleted, onOpenToo
 
         {saveError && <div className="form-error" role="alert">{saveError}</div>}
 
-        <details id="fit-notes-section" className="detail-section expandable-section" open={Boolean(draft.gapAnalysis) || draft.matchScore === null}>
+        <details id="fit-notes-section" className="detail-section expandable-section" open={forceFitOpen || Boolean(draft.gapAnalysis) || draft.matchScore === null}>
           <summary><span><b>Fit notes</b><small>{draft.gapAnalysis ? "Gaps reviewed" : "No analysis yet"}</small></span></summary>
-          <div className="field-group"><label htmlFor="match-score">Your match score <span className="field-help">0–100</span></label><input id="match-score" type="number" min="0" max="100" inputMode="numeric" value={draft.matchScore ?? ""} onChange={(event) => setDraft({ ...draft, matchScore: event.target.value === "" ? null : Number(event.target.value) })}/><label htmlFor="gap-analysis">Fit and skill notes</label><textarea id="gap-analysis" rows={6} value={field<string | null>("gapAnalysis").value ?? ""} onChange={(event) => field<string | null>("gapAnalysis").onChange(event.target.value)} placeholder="What matches, what is missing, and which real experience could be emphasized…"/><p className="field-help">Never invent a skill for the score. If you have the experience but the master CV omits it, capture it here before tailoring.</p><button type="button" onClick={saveFit}>Save score & fit notes</button></div>
+          <div className="field-group"><span className="field-label">Your match score <span className="field-help">0–100</span></span>{editingScore ? <div className="score-editor"><div className="score-input-wrap"><input id="match-score" type="number" min="0" max="100" inputMode="numeric" autoFocus value={scoreDraft} onChange={(event) => { const raw = event.target.value; if (raw === "") { setScoreDraft(""); return; } const n = Number(raw); setScoreDraft(String(Math.max(0, Math.min(100, n)))); }} /><span className="score-input-suffix">%</span></div><div className="inline-actions"><button type="button" onClick={commitScore} disabled={saving}>Save</button><button type="button" className="text-button" onClick={cancelScoreEdit}>Cancel</button></div></div> : <button type="button" className="score-display" onClick={startScoreEdit}>{draft.matchScore !== null ? `${draft.matchScore}/100` : "Not checked"}<span className="edit-hint">Edit</span></button>}<label htmlFor="gap-analysis">Fit and skill notes</label><textarea id="gap-analysis" rows={6} value={field<string | null>("gapAnalysis").value ?? ""} onChange={(event) => field<string | null>("gapAnalysis").onChange(event.target.value)} placeholder="What matches, what is missing, and which real experience could be emphasized…"/><p className="field-help">Never invent a skill for the score. If you have the experience but the master CV omits it, capture it here before tailoring.</p><button type="button" onClick={() => update({ gapAnalysis: field<string | null>("gapAnalysis").value })}>Save fit notes</button></div>
         </details>
 
         <details id="tailored-cv-section" className="detail-section expandable-section" open={Boolean(draft.tailoredCv) || (isDecision && !isStrongFit)}>
