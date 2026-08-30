@@ -27,11 +27,7 @@ const FEATURES = [
 ];
 
 export function LandingPage() {
-  // WebMCP-capable browsers (ChatGPT desktop / built-in browser) expose
-  // `document.modelContext`. In those, "Try it live" hands the app to the
-  // agent via a deeplink. Everywhere else it opens the app directly.
-  const inAgent = typeof document !== "undefined" && !!document.modelContext;
-  const href = inAgent ? deeplinkTarget() : "/app";
+  const href = deeplinkTarget();
 
   return (
     <main className="landing">
@@ -52,12 +48,9 @@ export function LandingPage() {
         </p>
         <div className="landing-cta">
           <a className="primary-button landing-cta-button" href={href}>
-            Try it live
+            Try it with ChatGPT Desktop
             <ArrowUpRightIcon />
           </a>
-          {inAgent && (
-            <span className="landing-deeplink-hint">Opens in ChatGPT for your agent</span>
-          )}
         </div>
       </section>
 
